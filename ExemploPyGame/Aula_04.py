@@ -63,11 +63,11 @@ cobra_viva = True
 # Dicionário central que dita as regras, áudios e metas de cada nível.
 # =============================================================================
 CONFIG_FASES = {
-    1: {"fps":  5, "chance_bomba": 0.15, "tempo_item": 6000, "musica": "Pixel adventures.mp3", "meta_vidas": 1, "meta_score": 50},
-    2: {"fps":  6, "chance_bomba": 0.25, "tempo_item": 5000, "musica": "8bit Bossa.mp3", "meta_vidas": 2, "meta_score": 70},
-    3: {"fps":  7, "chance_bomba": 0.35, "tempo_item": 4500, "musica": "2012_november_fakeAwake04 back to A minor.wav", "meta_vidas": 3, "meta_score": 90},
-    4: {"fps":  8, "chance_bomba": 0.45, "tempo_item": 4000, "musica": "fight_looped.wav", "meta_vidas": 4, "meta_score": 110},
-    5: {"fps": 10, "chance_bomba": 0.60, "tempo_item": 5000, "musica": "Orbital Colossus.mp3","meta_vidas": None, "meta_score": None}  # Fase final não possui metas de avanço
+    1: {"fps":  8, "chance_bomba": 0.15, "tempo_item": 6000, "musica": "Pixel adventures.mp3", "meta_vidas": 1, "meta_score": 50},
+    2: {"fps":  10, "chance_bomba": 0.25, "tempo_item": 5000, "musica": "8bit Bossa.mp3", "meta_vidas": 2, "meta_score": 70},
+    3: {"fps":  12, "chance_bomba": 0.35, "tempo_item": 4500, "musica": "2012_november_fakeAwake04 back to A minor.wav", "meta_vidas": 3, "meta_score": 90},
+    4: {"fps":  14, "chance_bomba": 0.45, "tempo_item": 4000, "musica": "fight_looped.wav", "meta_vidas": 4, "meta_score": 110},
+    5: {"fps": 16, "chance_bomba": 0.60, "tempo_item": 5000, "musica": "Orbital Colossus.mp3","meta_vidas": None, "meta_score": None}  # Fase final não possui metas de avanço
 }
 
 FASE_MAXIMA = max(CONFIG_FASES.keys()) # identifica qual é a "última" fase.
@@ -80,12 +80,28 @@ sprites = {}
 usa_sprites = True
 pasta_imagens = "Imagens"
 
+try:
+    fundo_tile = pygame.image.load(
+        os.path.join(pasta_imagens, "Fundo.png")
+    ).convert()
+
+    fundo_tile = pygame.transform.scale(
+        fundo_tile,
+        (tam_personagem, tam_personagem)
+    )
+
+    usa_fundo = True
+
+except (FileNotFoundError, pygame.error):
+    print("[Aviso] Fundo.png não encontrado.")
+    usa_fundo = False
+
 arquivos_sprites = {
-    "cabeca": "snake_green_head.png",
-    "morta": "snake_green_xx.png",
-    "corpo": "snake_green_blob.png",
-    "maca_vermelha": "apple_alt.png",
-    "maca_verde": "apple_green.png",
+    "cabeca": "4.png",
+    "morta": "trollface.png",
+    "corpo": "Corpo.png",
+    "maca_vermelha": "Maçã.png",
+    "maca_verde": "Maçã.png",
     "bomba": "bomb.png"
 }
 
@@ -343,7 +359,12 @@ while rodando:
     else:
         cor_fundo_atual = COR_FUNDO_PADRAO
 
-    tela.fill(cor_fundo_atual)
+    if usa_fundo:
+        for x in range(0, LARGURA_TELA, tam_personagem):
+            for y in range(0, ALTURA_TELA, tam_personagem):
+                tela.blit(fundo_tile, (x, y))
+    else:
+        tela.fill(cor_fundo_atual)
 
     if pos_fruta:
         if usa_sprites:
@@ -363,6 +384,7 @@ while rodando:
     for indice, parte in enumerate(corpo_cobra):
         if indice == 0:
             if usa_sprites:
+
                 sprite_cabeca = sprites["cabeca"] if vidas > 0 else sprites["morta"]
                 tela.blit(sprite_cabeca, (parte[0], parte[1]))
             else:
